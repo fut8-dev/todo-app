@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>TODO編集</title>
+</head>
+<body>
+	<h1>TODO編集</h1>
+	
+	<form th:action="@{/todos/{id}/update(id=${todoId})}" th:object="${todoForm}" method="post">
+		<div>
+			<label>タイトル : </label>
+			<input type="text" th:field="*{title}">
+			<span th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+		</div>
+		<div>
+			<label>詳細 : </label>
+			<input type="text" th:field="*{description}">
+			<span th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+		</div>
+		<div>
+			<label>カテゴリ : </label>
+			<select th:field="*{categoryId}">
+				<option value="">カテゴリなし</option>
+				<option th:each="category : ${categories}"
+					th:value="${category.id}"
+					th:text="${category.name}"></option>
+			</select>
+		</div>
+		<div>
+			<label>タグ：</label>
+			<label th:each="tag : ${allTags}">
+				<input type="checkbox" th:field="*{tagIds}" th:value="${tag.id}">
+				<span th:text="${tag.name}"></span>
+			</label>
+		</div>
+		<button type="submit">更新</button>
+	</form>
+	
+	<a th:href="@{/todos}">一覧に戻る</a>
+
+</body>
+</html>

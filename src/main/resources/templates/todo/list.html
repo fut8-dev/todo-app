@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>TODOリスト</title>
+</head>
+<body>
+	<h1>TODOリスト</h1>
+	
+	<!-- 追加フォーム -->
+	<form th:action="@{/todos}" th:object="${todoForm}" method="post">
+		<div>
+			<label>タイトル：</label>
+			<input type="text" th:field="*{title}">
+			<span th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+		</div>
+		<div>
+			<label>詳細：</label>
+			<input type="text" th:field="*{description}">
+			<span th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+		</div>
+		<div>
+			<label>カテゴリ : </label>
+			<select th:field="*{categoryId}">
+				<option value="">カテゴリなし</option>
+				<option th:each="category : ${categories}"
+					th:value="${category.id}"
+					th:text="${category.name}"></option>
+			</select>
+		</div>
+		<div>
+			<label>タグ：</label>
+			<label th:each="tag : ${allTags}">
+				<input type="checkbox" th:field="*{tagIds}" th:value="${tag.id}">
+				<span th:text="${tag.name}"></span>
+			</label>
+		</div>
+		<button type="submit">追加</button>
+	</form>
+	
+	<hr>
+	
+	<!-- 一覧 -->
+	<p th:if="${#lists.isEmpty(todos)}">TODOはまだありません。</p>
+	
+	<ul>
+		<li th:each="todo : ${todos}">
+			<span th:text="${todo.title}"
+				th:style="${todo.done} ? 'text-decoration: line-through;' : ''"></span>
+			<span th:if="${todo.description != null}" th:text="'(' + ${todo.description} + ')'"></span>
+			<span th:if="${todo.categoryName != null}" th:text="'[' + ${todo.categoryName} + ']'"></span>
+			<span th:each="tag : ${todo.tags}" th:text="'#' + ${tag.name}"></span>
+			
+			<a th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
+			
+			<form th:action="@{/todos/{id}/toggle(id=${todo.id})}" method="post" style="display:inline">
+				<button type="submit" th:text="${todo.done} ? '未完了に戻す' : '完了'"></button>
+			</form>
+			
+			<form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post" style="display:inline;">
+				<button type="submit">削除</button>
+			</form>
+		</li>
+	</ul>
+
+</body>
+</html>
